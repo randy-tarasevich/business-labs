@@ -26,6 +26,15 @@ export function initChallenges(root, panel) {
     if (i === active) {
       card.dataset.active = '';
       btn.textContent = 'Start over';
+      // Exit drops the challenge and its numbers from the URL, so the tool opens as it normally does.
+      // Without it, reloading keeps the challenge, since the whole scenario lives in the address.
+      const exit = card.querySelector('[data-exit]');
+      exit.hidden = false;
+      exit.addEventListener('click', () => {
+        const url = new URL(location.pathname, location.origin);
+        for (const k of ['embed', 'theme']) if (params.has(k)) url.searchParams.set(k, params.get(k));
+        location.assign(url);
+      });
     }
     btn.addEventListener('click', () => {
       const url = new URL(location.pathname, location.origin);

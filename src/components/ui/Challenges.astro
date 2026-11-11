@@ -14,7 +14,7 @@ const list = CHALLENGES[slug] ?? [];
   <section class:list={[PANEL, 'print:hidden']} data-challenges={slug} aria-labelledby="ch-heading">
     <div class="grid gap-1">
       <h2 id="ch-heading" class={H2}>Challenges</h2>
-      <p class={HINT}>Press Start to load a scenario. Then change the numbers until the card says Done.</p>
+      <p class={HINT}>Press Start to load a scenario. Then change the numbers until the card says Done. Exit challenge takes you back to the regular tool.</p>
     </div>
     <ol class="grid grid-cols-3 gap-3 max-[1000px]:grid-cols-2 max-[860px]:grid-cols-1">
       {list.map((c, i) => (
@@ -34,7 +34,10 @@ const list = CHALLENGES[slug] ?? [];
               ))}
             </ul>
           )}
-          <button type="button" data-start class:list={[BTN_GHOST, 'justify-self-start mt-1']}>Start</button>
+          <div class="flex flex-wrap gap-2 mt-1">
+            <button type="button" data-start class={BTN_GHOST}>Start</button>
+            <button type="button" data-exit hidden class={BTN_GHOST}>Exit challenge</button>
+          </div>
         </li>
       ))}
     </ol>
