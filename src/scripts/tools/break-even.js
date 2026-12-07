@@ -2,6 +2,7 @@
 // Break-even units = Fixed costs / (Price - Variable cost per unit)
 
 import { money, niceMax, svgEl, cssVar, onThemeChange, setTone, wireReveals, setBox, tidyOnBlur, fitRange } from '../lib/util.js';
+import { BTN_GHOST } from '../lib/ui.js';
 
 const PRESETS = [
   { name: 'Lemonade stand', price: 2, vc: 0.5, fc: 150, q: 140 },
@@ -11,14 +12,39 @@ const PRESETS = [
 ];
 const FIELDS = ['price', 'vc', 'fc', 'q'];
 
+// Lesson mode: ?lesson=<key> swaps in one lesson's scenarios so a teacher can switch between them
+// with one click while projecting. `cap` is the most units the business can handle, drawn as its own
+// line. `tests` are one-click what-ifs for the class discussion. The lesson plan lives in teacher notes.
+export const LESSONS = {
+  marcus: {
+    unit: 'details',
+    qLabel: 'Realistic demand',
+    qHint: 'How many customers will actually book this season. The dashed line on the chart.',
+    qAria: 'Realistic demand in details',
+    presets: [
+      { name: 'Ava (example)', price: 12, vc: 4, fc: 200, q: 40, unit: 'bracelets' },
+      { name: 'Version A', price: 100, vc: 20, fc: 1200, q: 40, cap: 48 },
+      { name: 'Version B', price: 100, vc: 25, fc: 1200, q: 14, cap: 48 },
+      { name: 'Version C', price: 100, vc: 30, fc: 2000, q: 8, cap: 24 },
+    ],
+    tests: [
+      { label: 'Try a $120 price', price: 120 },
+      { label: 'Bundle: $90 a detail', price: 90 },
+    ],
+  },
+};
+const lessonKey = new URLSearchParams(location.search).get('lesson');
+
 export function initBreakEven(root) {
   const $ = (sel) => root.querySelector(sel);
   const r = (name) => root.querySelector(`[data-r="${name}"]`);
-  let state = { ...PRESETS[0] };
+  const lesson = Object.hasOwn(LESSONS, lessonKey ?? '') ? LESSONS[lessonKey] : null;
+  const presets = lesson ? lesson.presets : PRESETS;
+  let state = { ...presets[0] };
   let activePreset = 0;
 
   const presetWrap = $('[data-presets]');
-  PRESETS.forEach((p, i) => {
+  presets.forEach((p, i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = p.name;
@@ -30,6 +56,40 @@ export function initBreakEven(root) {
     });
     presetWrap.appendChild(b);
   });
+
+  if (lesson) {
+    presetWrap.setAttribute('aria-label', 'Lesson scenarios');
+    const qBox = $('#be-q');
+    root.querySelector('label[for="be-q"]').textContent = lesson.qLabel;
+    qBox.parentElement.lastElementChild.textContent = lesson.qHint;
+    $('#be-q-n').setAttribute('aria-label', lesson.qAria);
+    // One-click what-ifs for the discussion. They change the price box like a student would.
+    const tests = document.createElement('div');
+    tests.className = 'flex flex-wrap gap-2';
+    tests.setAttribute('role', 'group');
+    tests.setAttribute('aria-label', 'Quick tests');
+    lesson.tests.forEach((t) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = BTN_GHOST;
+      b.textContent = t.label;
+      b.addEventListener('click', () => {
+        const num = $('#be-price-n');
+        num.value = String(t.price);
+        num.dispatchEvent(new Event('input', { bubbles: true }));
+        num.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      tests.appendChild(b);
+    });
+    presetWrap.after(tests);
+    // A season maximum key entry, and no lemonade-stand questions, challenges, or predictions:
+    // those are written for the regular examples, which this mode replaces.
+    const key = document.createElement('span');
+    key.innerHTML = '<i class="w-[18px] h-[3px] rounded-[2px] inline-block bg-warn"></i>Season maximum';
+    root.querySelector('[data-chart]').closest('div').previousElementSibling.appendChild(key);
+    root.querySelectorAll('[data-projector-collapse]').forEach((el) => { el.hidden = true; });
+    document.querySelectorAll('[data-challenges], [data-predictions]').forEach((el) => { el.hidden = true; });
+  }
 
   FIELDS.forEach((f) => {
     const range = $(`#be-${f}`);
@@ -73,17 +133,19 @@ export function initBreakEven(root) {
   }
 
   function render() {
-    const { price: P, vc: V, fc: F, q: Q } = state;
+    const { price: P, vc: V, fc: F, q: Q, cap } = state;
+    const U = state.unit || lesson?.unit || 'units';
     const cm = P - V;
     const be = cm > 0 ? F / cm : Infinity;
     const beUnits = Math.ceil(be);
     const profit = P * Q - (F + V * Q);
     const n = (x) => x.toLocaleString('en-US');
 
+    r('units').previousElementSibling.textContent = `Break-even ${U}`;
     r('units').textContent = Number.isFinite(be) ? n(beUnits) : 'Never';
     r('dollars').textContent = Number.isFinite(be) ? money(beUnits * P, 0) : '–';
     r('cm').textContent = money(cm, 2);
-    r('profit-k').textContent = `${profit >= 0 ? 'Profit' : 'Loss'} at ${n(Q)} units`;
+    r('profit-k').textContent = `${profit >= 0 ? 'Profit' : 'Loss'} at ${n(Q)} ${U}`;
     r('profit').textContent = money(profit, 0);
     setTone(r('profit-box'), profit >= 0 ? 'good' : 'bad');
 
@@ -93,31 +155,34 @@ export function initBreakEven(root) {
       verdict.textContent = 'Each sale costs as much as (or more than) you charge for it, so you can never break even. Raise the price or cut the variable cost.';
     } else if (Q >= beUnits) {
       setTone(verdict, 'good');
-      verdict.textContent = `At ${n(Q)} units you're past break-even by ${n(Q - beUnits)} units, for a profit of ${money(profit, 0)}.`;
+      verdict.textContent = `At ${n(Q)} ${U} you're past break-even by ${n(Q - beUnits)} ${U}, for a profit of ${money(profit, 0)}.`;
     } else {
       setTone(verdict, 'bad');
-      verdict.textContent = `At ${n(Q)} units you're still ${n(beUnits - Q)} units short of break-even, for a loss of ${money(-profit, 0)}.`;
+      verdict.textContent = `At ${n(Q)} ${U} you're still ${n(beUnits - Q)} ${U} short of break-even, for a loss of ${money(-profit, 0)}.`;
+    }
+    if (Number.isFinite(be) && cap && cap < beUnits) {
+      verdict.textContent += ` Even the season maximum of ${n(cap)} ${U} can't reach break-even.`;
     }
 
-    const head = 'Break-even units = Fixed costs ÷ (Price − Variable cost)';
+    const head = `Break-even ${U} = Fixed costs ÷ (Price − Variable cost)`;
     r('formula').innerHTML = Number.isFinite(be)
       ? `${head}<span>= ${money(F, 0)} ÷ (${money(P, 2)} − ${money(V, 2)}) = ${money(F, 0)} ÷ ${money(cm, 2)} = ${n(Math.round(be * 100) / 100)} → round up to ${n(beUnits)}</span>`
       : `${head}<span>= ${money(F, 0)} ÷ ${money(cm, 2)} → no break-even (margin is zero or negative)</span>`;
 
-    drawChart({ P, V, F, Q, be });
+    drawChart({ P, V, F, Q, be, cap, U });
 
     // What the chart shows, in words, for screen readers.
-    const forecast = `Your forecast of ${n(Q)} units is ${profit >= 0 ? `a profit of ${money(profit, 0)}` : `a loss of ${money(-profit, 0)}`}.`;
+    const forecast = `${lesson ? 'Realistic demand' : 'Your forecast'} of ${n(Q)} ${U} is ${profit >= 0 ? `a profit of ${money(profit, 0)}` : `a loss of ${money(-profit, 0)}`}.`;
     $('[data-chart]').setAttribute('aria-label', Number.isFinite(be)
-      ? `Break-even chart. The revenue and cost lines cross at ${n(beUnits)} units, or ${money(beUnits * P, 0)} in sales. Below that is a loss, above it is a profit. ${forecast}`
+      ? `Break-even chart. The revenue and cost lines cross at ${n(beUnits)} ${U}, or ${money(beUnits * P, 0)} in sales. Below that is a loss, above it is a profit. ${forecast}${cap ? ` The season maximum is ${n(cap)} ${U}.` : ''}`
       : `Break-even chart. The revenue line never rises above the cost line, so there is no break-even point. ${forecast}`);
   }
 
-  function drawChart({ P, V, F, Q, be }) {
+  function drawChart({ P, V, F, Q, be, cap, U }) {
     const svg = $('[data-chart]');
     svg.replaceChildren();
     const W = 640, H = 360, L = 64, R = 18, T = 16, B = 40;
-    const xMax = niceMax(Math.max(Number.isFinite(be) ? be * 1.8 : 0, Q * 1.15, 10));
+    const xMax = niceMax(Math.max(Number.isFinite(be) ? be * 1.8 : 0, Q * 1.15, cap ? cap * 1.15 : 0, 10));
     const yMax = niceMax(Math.max(P * xMax, F + V * xMax, 10));
     const x = (u) => L + (u / xMax) * (W - L - R);
     const y = (d) => H - B - (d / yMax) * (H - T - B);
@@ -130,7 +195,7 @@ export function initBreakEven(root) {
       const xv = (xMax * i) / 5;
       add('text', { x: x(xv), y: H - B + 18, 'text-anchor': 'middle' }, Math.round(xv).toLocaleString('en-US'));
     }
-    add('text', { x: (L + W - R) / 2, y: H - 4, 'text-anchor': 'middle' }, 'Units sold');
+    add('text', { x: (L + W - R) / 2, y: H - 4, 'text-anchor': 'middle' }, `${U[0].toUpperCase()}${U.slice(1)} sold`);
 
     if (Number.isFinite(be)) {
       const poly = (top, bottom) => [...top, ...bottom.reverse()].map((p) => p.join(',')).join(' ');
@@ -148,7 +213,12 @@ export function initBreakEven(root) {
 
     if (Q <= xMax) {
       add('line', { x1: x(Q), x2: x(Q), y1: T, y2: H - B, stroke: cssVar('--ink'), 'stroke-width': 1, 'stroke-dasharray': '5 4', opacity: 0.6 });
-      add('text', { x: x(Q) + 5, y: T + 10 }, 'forecast');
+      add('text', { x: x(Q) + 5, y: T + 10 }, lesson ? 'demand' : 'forecast');
+    }
+
+    if (cap && cap <= xMax) {
+      add('line', { x1: x(cap), x2: x(cap), y1: T, y2: H - B, stroke: cssVar('--warn'), 'stroke-width': 2, 'stroke-dasharray': '8 4' });
+      add('text', { x: x(cap) + 5, y: T + 24, style: `fill:${cssVar('--warn')};font-weight:600` }, 'season max');
     }
 
     if (Number.isFinite(be) && be <= xMax) {
@@ -165,7 +235,7 @@ export function initBreakEven(root) {
         'text-anchor': left ? 'end' : 'start',
         stroke: cssVar('--panel'), 'stroke-width': 4, 'stroke-linejoin': 'round', 'paint-order': 'stroke',
         style: `fill:${cssVar('--accent')};font-weight:600;font-size:12px`,
-      }, `Break-even: ${Math.ceil(be).toLocaleString('en-US')} units`);
+      }, `Break-even: ${Math.ceil(be).toLocaleString('en-US')} ${U}`);
     }
   }
 

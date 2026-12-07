@@ -18,8 +18,9 @@
 // Saving: after the student changes something, the URL is rewritten in place (no new history
 // entries). If everything is back to how the page loaded, the URL is cleared.
 
-// embed and theme are page settings; ch is the active challenge (src/scripts/lib/challenges.js).
-const RESERVED = new Set(['embed', 'theme', 'ch']);
+// embed and theme are page settings; ch is the active challenge (src/scripts/lib/challenges.js);
+// lesson picks a lesson's scenarios on tools that have them (e.g. LESSONS in break-even.js).
+const RESERVED = new Set(['embed', 'theme', 'ch', 'lesson']);
 const GROUPS = '[data-presets], [data-tabs]';
 
 function fields(root) {
