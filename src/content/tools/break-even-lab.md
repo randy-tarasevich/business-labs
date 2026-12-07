@@ -71,12 +71,12 @@ Three challenge cards sit under the tool. Each Start button loads its scenario a
 
 ## Lesson mode: Should Marcus Launch?
 
-Open **/tools/break-even-lab/?lesson=marcus&embed=1** to project the tool with the scenarios from the "Should Marcus Launch?" lesson (Marketing, Pricing unit). The regular examples, Try it questions, challenges, and predictions are hidden in this mode, and "Units you expect to sell" becomes **Realistic demand**. Students work on paper version cards; only the teacher uses the tool.
+Open **/tools/break-even-lab/?lesson=marcus&embed=1** to project the tool with the scenarios from the "Should Marcus Launch?" lesson (Marketing, Pricing unit). The regular examples, Try it questions, challenges, and predictions are hidden in this mode, and "Units you expect to sell" becomes **Expected sales** (a sales forecast at the scenario’s price). Students work on paper version cards; only the teacher uses the tool.
 
-- **Scenario buttons:** Ava (the worked example: $12, $4, $200, demand 40, break-even 25 bracelets), then Version A, B, and C.
+- **Scenario buttons:** Ava (the worked example: $12, $4, $200, expected sales 40, break-even 25 bracelets), then Version A, B, and C.
 - **Season maximum:** Versions A and B can do 48 details (2 a day, 2 days, 12 weekends); Version C only 24 (Sundays only). It shows as its own line, and the verdict says when even the maximum can't reach break-even.
 - **Quick tests:** "Try a $120 price" and "Bundle: $90 a detail" change the price box, so the chart and results update the way they would if a student typed it.
 
-**Answers:** A: $1,200 ÷ ($100 − $20) = 15 details, demand 40, launch. B: $1,200 ÷ ($100 − $25) = 16, demand 14, adjust; at $120, $1,200 ÷ $95 = 12.63, so 13. C: $2,000 ÷ ($100 − $30) = 28.57, so 29, demand 8 and a 24-detail maximum, walk away. Bundle on B: $1,200 ÷ ($90 − $25) = 18.46, so 19, worse unless it brings in at least 5 more details.
+**Answers:** A: $1,200 ÷ ($100 − $20) = 15 details, expected sales 40, launch. B: $1,200 ÷ ($100 − $25) = 16, expected sales 14, adjust; at $120, $1,200 ÷ $95 = 12.63, so 13. C: $2,000 ÷ ($100 − $30) = 28.57, so 29, expected sales 8 and a 24-detail maximum, walk away. Bundle on B: $1,200 ÷ ($90 − $25) = 18.46, so 19, worse unless it brings in at least 5 more details.
 
-**Routine:** Ava while modeling (I do). In closure, click each version as its pair reports, then take a finger vote on Version B at $120 (up or down?) before clicking the quick test.
+**Routine:** Ava while modeling (I do). In closure, click each version as its pair reports, then take a finger vote on Version B at $120 (up or down?) before clicking the quick test. The quick tests keep expected sales fixed on purpose: ask whether 14 customers is still believable at $120. That question sets up the next lesson on price and demand.

@@ -18,9 +18,9 @@ const FIELDS = ['price', 'vc', 'fc', 'q'];
 export const LESSONS = {
   marcus: {
     unit: 'details',
-    qLabel: 'Realistic demand',
-    qHint: 'How many customers will actually book this season. The dashed line on the chart.',
-    qAria: 'Realistic demand in details',
+    qLabel: 'Expected sales',
+    qHint: 'How many details Marcus expects to sell at this price (his sales forecast). The dashed line on the chart.',
+    qAria: 'Expected sales in details',
     presets: [
       { name: 'Ava (example)', price: 12, vc: 4, fc: 200, q: 40, unit: 'bracelets' },
       { name: 'Version A', price: 100, vc: 20, fc: 1200, q: 40, cap: 48 },
@@ -172,7 +172,7 @@ export function initBreakEven(root) {
     drawChart({ P, V, F, Q, be, cap, U });
 
     // What the chart shows, in words, for screen readers.
-    const forecast = `${lesson ? 'Realistic demand' : 'Your forecast'} of ${n(Q)} ${U} is ${profit >= 0 ? `a profit of ${money(profit, 0)}` : `a loss of ${money(-profit, 0)}`}.`;
+    const forecast = `${lesson ? 'Expected sales' : 'Your forecast'} of ${n(Q)} ${U} is ${profit >= 0 ? `a profit of ${money(profit, 0)}` : `a loss of ${money(-profit, 0)}`}.`;
     $('[data-chart]').setAttribute('aria-label', Number.isFinite(be)
       ? `Break-even chart. The revenue and cost lines cross at ${n(beUnits)} ${U}, or ${money(beUnits * P, 0)} in sales. Below that is a loss, above it is a profit. ${forecast}${cap ? ` The season maximum is ${n(cap)} ${U}.` : ''}`
       : `Break-even chart. The revenue line never rises above the cost line, so there is no break-even point. ${forecast}`);
@@ -213,7 +213,7 @@ export function initBreakEven(root) {
 
     if (Q <= xMax) {
       add('line', { x1: x(Q), x2: x(Q), y1: T, y2: H - B, stroke: cssVar('--ink'), 'stroke-width': 1, 'stroke-dasharray': '5 4', opacity: 0.6 });
-      add('text', { x: x(Q) + 5, y: T + 10 }, lesson ? 'demand' : 'forecast');
+      add('text', { x: x(Q) + 5, y: T + 10 }, lesson ? 'expected' : 'forecast');
     }
 
     if (cap && cap <= xMax) {

@@ -10,7 +10,7 @@ test('lesson mode loads the lesson scenarios and hides the regular activities', 
   await page.goto(URL);
   const presets = page.locator('[data-presets] button');
   await expect(presets).toHaveText(['Ava (example)', 'Version A', 'Version B', 'Version C']);
-  await expect(page.locator('label[for="be-q"]')).toHaveText('Realistic demand');
+  await expect(page.locator('label[for="be-q"]')).toHaveText('Expected sales');
   // Ava: $200 ÷ ($12 − $4) = 25 bracelets.
   await expect(page.locator('[data-r="units"]')).toHaveText('25');
   await expect(page.locator('[data-challenges]')).toBeHidden();
