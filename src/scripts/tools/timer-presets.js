@@ -105,7 +105,7 @@ export const TIMER_PRESETS = {
       id: 'pair', tab: 'Version card · 10:00', title: 'Should Marcus Launch?', secs: 600, kind: 'steps', default: true,
       steps: [
         ['Sort and total', 'Partner A: fixed or variable? Total the fixed costs. (Sections 1 and 5)'],
-        ['Find break-even', 'Partner B: profit per detail, then break-even. Round up. (Section 2)'],
+        ['Find break-even', 'Partner B: contribution margin, then break-even. Round up. (Section 2)'],
         ['Find the gap', 'Together: break-even vs. expected sales and the season maximum. (Section 5)'],
         ['Decide', 'On your own first, then agree: Launch, Adjust, or Walk Away. (Section 5)'],
       ],
