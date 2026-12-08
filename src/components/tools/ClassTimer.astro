@@ -1,12 +1,19 @@
 ---
 // Projector-ready class timer. Segments come from a preset in src/scripts/tools/timer-presets.js
-const { preset = 'balance-the-budget' } = Astro.props;
+const { preset = 'balance-the-budget', color = 'good' } = Astro.props;
+// Main color while the clock runs: 'good' (green, the default) or 'accent' (blue). Set per tool with props.color.
 // Timer tabs are created by the script, so the wrapper styles its children.
 const TABS = 'flex flex-wrap gap-1.5 *:font-sans *:font-semibold *:text-[14px] *:leading-[normal] *:text-ink *:bg-panel *:border *:border-line *:rounded-full *:py-[7px] *:px-3.5 *:cursor-pointer *:aria-pressed:bg-ink *:aria-pressed:text-bg *:aria-pressed:border-ink';
 const BTN = 'font-sans font-semibold text-[16px] leading-[normal] rounded-lg py-2.5 px-[18px] cursor-pointer border border-line bg-panel text-ink';
-const BTN_GO = 'font-sans font-semibold text-[16px] leading-[normal] rounded-lg py-2.5 px-[18px] cursor-pointer border border-good bg-good text-panel min-w-[120px]';
+const BTN_GO_BASE = 'font-sans font-semibold text-[16px] leading-[normal] rounded-lg py-2.5 px-[18px] cursor-pointer border text-panel min-w-[120px]';
+const MAIN = {
+  good: { go: 'border-good bg-good', ring: 'stroke-good' },
+  accent: { go: 'border-accent bg-accent', ring: 'stroke-accent' },
+};
+const main = MAIN[color] ?? MAIN.good;
+const BTN_GO = `${BTN_GO_BASE} ${main.go}`;
 ---
-<div class="grid gap-[18px]" data-tool="class-timer" data-preset={preset}>
+<div class="grid gap-[18px]" data-tool="class-timer" data-preset={preset} data-color={color}>
   <div class="flex flex-wrap justify-between items-center gap-3">
     <h2 class="font-display font-extrabold text-[clamp(22px,3vw,34px)]" data-title>Timer</h2>
     <div class={TABS} data-tabs role="group" aria-label="Choose a timer"></div>
@@ -16,7 +23,7 @@ const BTN_GO = 'font-sans font-semibold text-[16px] leading-[normal] rounded-lg 
     <div class="@container relative w-[min(100%,62vh,560px)] aspect-square mx-auto max-w-full">
       <svg viewBox="0 0 200 200" aria-hidden="true" class="w-full h-full block -rotate-90">
         <circle class="fill-none stroke-line" cx="100" cy="100" r="88" stroke-width="12"></circle>
-        <circle class="fill-none stroke-good [stroke-linecap:round] transition-[stroke] duration-300" data-ring cx="100" cy="100" r="88" stroke-width="12"></circle>
+        <circle class={`fill-none ${main.ring} [stroke-linecap:round] transition-[stroke] duration-300`} data-ring cx="100" cy="100" r="88" stroke-width="12"></circle>
         <line class="stroke-ink stroke-3" data-half x1="100" y1="4" x2="100" y2="20" transform="rotate(90 100 100)"></line>
       </svg>
       <div class="absolute inset-0 grid place-content-center text-center gap-1">

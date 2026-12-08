@@ -16,3 +16,21 @@ test('switching to the exit ticket tab sets 4 minutes', async ({ page }) => {
   await page.getByRole('button', { name: 'Exit ticket · 4:00' }).click();
   await expect(page.locator('[data-time]')).toHaveText('4:00');
 });
+
+test('marcus timer uses the blue accent, and the older timers stay green', async ({ page }) => {
+  const ringStroke = () => page.locator('[data-ring]').evaluate((el) => getComputedStyle(el).stroke);
+  const varColor = (name) => page.evaluate((n) => {
+    const probe = document.createElement('div');
+    probe.style.color = `var(${n})`;
+    document.body.appendChild(probe);
+    const c = getComputedStyle(probe).color;
+    probe.remove();
+    return c;
+  }, name);
+  await page.goto('/tools/should-marcus-launch-timer/');
+  await page.getByRole('button', { name: 'Start' }).click();
+  expect(await ringStroke()).toBe(await varColor('--accent'));
+  await page.goto('/tools/build-the-fund-timer/');
+  await page.getByRole('button', { name: 'Start' }).click();
+  expect(await ringStroke()).toBe(await varColor('--good'));
+});

@@ -7,6 +7,7 @@ grades: 10–12
 component: ClassTimer
 props:
   preset: should-marcus-launch
+  color: accent
 order: 22
 indicators:
   - code: OP:192
