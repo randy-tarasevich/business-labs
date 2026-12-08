@@ -34,3 +34,13 @@ test('marcus timer uses the blue accent, and the older timers stay green', async
   await page.getByRole('button', { name: 'Start' }).click();
   expect(await ringStroke()).toBe(await varColor('--good'));
 });
+
+for (const [w, h] of [[1288, 640], [1280, 720], [1920, 1080]]) {
+  test(`projector view fits on one ${w}x${h} screen: clock, all steps, and Start visible`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/tools/should-marcus-launch-timer/?embed=1');
+    const go = page.getByRole('button', { name: 'Start' });
+    await expect(go).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('[data-steps] li').last()).toBeInViewport({ ratio: 1 });
+  });
+}

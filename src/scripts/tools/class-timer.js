@@ -38,6 +38,23 @@ export function initClassTimer(root) {
     $('[data-tabs]').appendChild(b);
   });
 
+  // Projector view (?embed=1): shrink the whole timer until it fits on one screen, so the clock,
+  // every step, and the Start button are visible without scrolling. Normal pages are left alone.
+  function fit() {
+    if (!document.documentElement.classList.contains('embed')) return;
+    // With a zoom set on the timer itself, its box is measured in screen pixels, the same units as
+    // innerHeight, even though projector view also zooms the page (global.css).
+    const bottom = () => root.getBoundingClientRect().bottom;
+    let z = 1;
+    root.style.zoom = '1';
+    while (bottom() > window.innerHeight - 8 && z > 0.5) {
+      z -= 0.02;
+      root.style.zoom = String(z);
+    }
+  }
+  window.addEventListener('resize', fit);
+  document.fonts?.ready.then(fit);
+
   function choose(s) {
     seg = s;
     total = s.secs;
@@ -64,7 +81,7 @@ export function initClassTimer(root) {
       s.steps.forEach(([title, detail]) => {
         const li = document.createElement('li');
         li.className = `${STEP} ${main.step}`;
-        li.innerHTML = `<div><b class="block">${title}</b><span class="text-muted text-[0.8em]">${detail}</span></div>`;
+        li.innerHTML = `<div><b class="block">${title}</b><span class="block text-muted text-[0.8em] leading-snug">${detail}</span></div>`;
         ol.appendChild(li);
       });
       side.appendChild(ol);
@@ -75,6 +92,7 @@ export function initClassTimer(root) {
       side.appendChild(info);
     }
     draw();
+    fit();
   }
 
   const fmt = (sec) => {
