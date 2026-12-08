@@ -95,4 +95,38 @@ export const TIMER_PRESETS = {
       messages: { ready: 'Get ready.', running: 'Work on your own.', lastMinute: '1 minute left.', end: 'Time! Eyes up in 3, 2, 1.' },
     },
   ],
+  'should-marcus-launch': [
+    {
+      id: 'tryit', tab: 'Try it · 1:00', title: 'Try it on your own', secs: 60, kind: 'info',
+      html: "<p>Phone cases: price <b>$25</b>, variable cost <b>$10</b>, fixed costs <b>$310</b>.</p><p>Find the break-even point on your reference page (Section 4).</p><p class='text-muted text-[0.85em]'>Then wait for “show me.”</p>",
+      messages: { ready: 'Get ready.', running: 'Work on your own.', lastMinute: 'Almost time. Pick your answer.', end: 'Show me: 1, 2, 3, or 4 fingers.' },
+    },
+    {
+      id: 'pair', tab: 'Version card · 10:00', title: 'Should Marcus Launch?', secs: 600, kind: 'steps', default: true,
+      steps: [
+        ['Sort and total', 'Partner A: fixed or variable? Total the fixed costs. (Sections 1 and 5)'],
+        ['Find break-even', 'Partner B: profit per detail, then break-even. Round up. (Section 2)'],
+        ['Find the gap', 'Together: break-even vs. expected sales and the season maximum. (Section 5)'],
+        ['Decide', 'On your own first, then agree: Launch, Adjust, or Walk Away. (Section 5)'],
+      ],
+      stepStarts: [0, 150, 330, 450],
+      messages: {
+        ready: '10 minutes with your partner. Partner A starts.',
+        running: 'Check each other: “How do you know?”',
+        half: 'Halfway. You should have break-even and be finding the gap.',
+        lastMinute: '1 minute left. Write your own decision before you agree.',
+        end: 'Pencils down. Eyes up in 3, 2, 1.',
+      },
+    },
+    {
+      id: 'quick', tab: 'Quick-write · 1:00', title: 'Quick-write', secs: 60, kind: 'info',
+      html: "<p>Exit ticket, <b>Part A</b>.</p><p>Why does Version A launch and Version C walk away?</p><p class='text-muted text-[0.85em]'>On your own. Voice level <b>0</b>. Name the numbers.</p>",
+      messages: { ready: 'Get ready.', running: 'Work on your own.', lastMinute: 'Almost time. Finish your sentence.', end: 'Pencils down. Eyes up in 3, 2, 1.' },
+    },
+    {
+      id: 'exit', tab: 'Exit ticket · 4:00', title: 'Exit ticket', secs: 240, kind: 'info',
+      html: "<p>Finish <b>Q1</b> and <b>Q2</b>, then check yourself.</p><p>Voice level <b>0</b>. Work on your own.</p><p class='text-muted text-[0.85em]'>Use your break-even and expected sales in Q2.</p>",
+      messages: { ready: 'Get ready.', running: 'Work on your own.', lastMinute: '1 minute left.', end: 'Time! Eyes up in 3, 2, 1.' },
+    },
+  ],
 };
